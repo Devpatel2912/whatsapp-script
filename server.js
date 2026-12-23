@@ -65,8 +65,9 @@ function hasLinkedCreds() {
 }
 
 function normalizePhone(rawPhone) {
-  const digits = String(rawPhone || '').replace(/\D/g, '');
+  let digits = String(rawPhone || '').replace(/\D/g, '');
   if (!digits) return '';
+  digits = digits.replace(/^0+/, '');
   if (digits.length === 10) return `91${digits}`;
   return digits;
 }
@@ -261,6 +262,7 @@ app.post('/whatsapp/send', requireApiKey, async (req, res) => {
     if (!runtime.socket || runtime.status !== 'open') {
       return res.status(503).json({
         success: false,
+        status: runtime.status,
         error: `WhatsApp is not connected (status: ${runtime.status})`
       });
     }
